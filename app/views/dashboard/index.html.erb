@@ -1,0 +1,223 @@
+<%# ============================================================
+    Dashboard — AutoScale ML
+    ============================================================ %>
+
+<div class="row g-3 mb-4">
+  <%# API Status card %>
+  <div class="col-md-3">
+    <div class="card stat-card h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-center mb-2">
+          <i class="bi bi-circle-fill me-2 <%= @api_available ? 'text-success' : 'text-danger' %>"></i>
+          <strong>ML API</strong>
+        </div>
+        <% if @api_available %>
+          <span class="badge bg-success">Online</span>
+          <div class="mt-2 small text-muted">
+            Model: <strong><%= @model_status["active_model"] || "—" %></strong>
+          </div>
+        <% else %>
+          <span class="badge bg-danger">Offline</span>
+          <div class="mt-2 small text-muted">Start <code>python3 ml/serve_api.py</code></div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <%# Best model card %>
+  <div class="col-md-3">
+    <div class="card stat-card h-100">
+      <div class="card-body">
+        <div class="text-muted small mb-1"><i class="bi bi-trophy me-1"></i>Best Model</div>
+        <% if @best_model %>
+          <h5 class="mb-1"><%= @best_model.ml_model %></h5>
+          <div class="small">MAE: <strong><%= @best_model.mae&.round(4) %></strong>
+            &nbsp;RMSE: <strong><%= @best_model.rmse&.round(4) %></strong></div>
+          <% if @best_model.deployed? %>
+            <span class="badge bg-primary mt-1">Deployed</span>
+          <% end %>
+        <% else %>
+          <span class="text-muted">No trained models yet</span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <%# Prediction count card %>
+  <div class="col-md-3">
+    <div class="card stat-card h-100">
+      <div class="card-body">
+        <div class="text-muted small mb-1"><i class="bi bi-lightning me-1"></i>Total Predictions</div>
+        <h3><%= Prediction.count %></h3>
+        <div class="small text-muted">Last 24 h: <%= Prediction.where("created_at > ?", 24.hours.ago).count %></div>
+      </div>
+    </div>
+  </div>
+
+  <%# Training status card %>
+  <div class="col-md-3">
+    <div class="card stat-card h-100">
+      <div class="card-body">
+        <div class="text-muted small mb-1"><i class="bi bi-gear me-1"></i>Training</div>
+        <% if @latest_training_job %>
+          <span class="badge bg-<%= {'running'=>'warning','completed'=>'success','failed'=>'danger','pending'=>'secondary','downloading'=>'info'}[@latest_training_job.status] || 'secondary' %>">
+            <%= @latest_training_job.status.capitalize %>
+          </span>
+          <div class="small text-muted mt-1">#<%= @latest_training_job.id %> &mdash; <%= @latest_training_job.created_at.strftime("%d %b %H:%M") %></div>
+        <% else %>
+          <span class="text-muted small">No jobs yet</span>
+        <% end %>
+        <%= link_to training_jobs_path, class: "btn btn-sm btn-outline-secondary mt-2" do %>
+          <i class="bi bi-list me-1"></i>Manage
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# Scaling decision distribution %>
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card stat-card h-100">
+      <div class="card-header bg-white fw-semibold">Scaling Decisions</div>
+      <div class="card-body">
+        <canvas id="scalingPieChart" height="220"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <%# CPU forecast chart %>
+  <div class="col-md-8">
+    <div class="card stat-card h-100">
+      <div class="card-header bg-white fw-semibold">CPU Utilisation Forecast (last 50 predictions)</div>
+      <div class="card-body">
+        <canvas id="cpuLineChart" height="200"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# Quick predict form %>
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card stat-card">
+      <div class="card-header bg-white fw-semibold"><i class="bi bi-play-fill me-1"></i>Quick Predict</div>
+      <div class="card-body">
+        <% if @api_available %>
+          <%= form_with url: predictions_path, method: :post, data: { turbo: false } do |f| %>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label small">CPU Rate (0–1)</label>
+                <%= f.number_field :cpu_rate, step: 0.01, min: 0, max: 1, value: 0.65, class: "form-control form-control-sm" %>
+              </div>
+              <div class="col-6">
+                <label class="form-label small">Memory Usage (0–1)</label>
+                <%= f.number_field :memory_usage, step: 0.01, min: 0, max: 1, value: 0.55, class: "form-control form-control-sm" %>
+              </div>
+              <div class="col-6">
+                <label class="form-label small">Disk I/O (0–1)</label>
+                <%= f.number_field :disk_io, step: 0.01, min: 0, max: 1, value: 0.1, class: "form-control form-control-sm" %>
+              </div>
+              <div class="col-6">
+                <label class="form-label small">Task Priority (0–3)</label>
+                <%= f.number_field :task_priority, step: 1, min: 0, max: 3, value: 1, class: "form-control form-control-sm" %>
+              </div>
+              <div class="col-6">
+                <label class="form-label small">Scheduling Class (0–2)</label>
+                <%= f.number_field :scheduling_class, step: 1, min: 0, max: 2, value: 0, class: "form-control form-control-sm" %>
+              </div>
+              <div class="col-6">
+                <label class="form-label small">Horizon (minutes)</label>
+                <%= f.select :horizon, [[5,5],[10,10],[30,30]], {}, class: "form-select form-select-sm" %>
+              </div>
+            </div>
+            <%= f.submit "Get Prediction", class: "btn btn-primary btn-sm" %>
+          <% end %>
+        <% else %>
+          <div class="alert alert-warning mb-0">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            ML API is offline. Start it with:<br>
+            <code>cd ml && python3 serve_api.py</code>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <%# Recent predictions table %>
+  <div class="col-md-6">
+    <div class="card stat-card">
+      <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+        Recent Predictions
+        <%= link_to predictions_path, class: "btn btn-sm btn-outline-primary" do %>
+          View All
+        <% end %>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-sm table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Model</th><th>CPU</th><th>Mem</th><th>Decision</th><th>Conf.</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @recent_predictions.first(8).each do |p| %>
+                <tr>
+                  <td><%= p.ml_model %></td>
+                  <td><%= p.cpu_predicted&.round(3) %></td>
+                  <td><%= p.memory_predicted&.round(3) %></td>
+                  <td>
+                    <% badge_class = {"scale_out"=>"danger","scale_in"=>"success","maintain"=>"primary"}[p.scaling_decision] || "secondary" %>
+                    <span class="badge bg-<%= badge_class %>"><%= p.scaling_decision&.humanize %></span>
+                  </td>
+                  <td><%= (p.confidence.to_f * 100).round(1) %>%</td>
+                </tr>
+              <% end %>
+              <% if @recent_predictions.empty? %>
+                <tr><td colspan="5" class="text-center text-muted py-3">No predictions yet</td></tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Scaling pie chart
+const scalingData = <%= @scaling_counts.to_json.html_safe %>;
+const labels = Object.keys(scalingData).map(k => k.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()));
+const colors = {"scale_out":"#dc3545","scale_in":"#198754","maintain":"#0d6efd"};
+const bgColors = Object.keys(scalingData).map(k => colors[k] || "#6c757d");
+
+new Chart(document.getElementById("scalingPieChart"), {
+  type: "doughnut",
+  data: { labels: labels, datasets: [{ data: Object.values(scalingData), backgroundColor: bgColors }] },
+  options: { plugins: { legend: { position: "bottom" } }, responsive: true }
+});
+
+// CPU line chart
+const cpuSeries = <%= @cpu_series.to_json.html_safe %>;
+new Chart(document.getElementById("cpuLineChart"), {
+  type: "line",
+  data: {
+    labels: cpuSeries.map(d => new Date(d[0]).toLocaleTimeString()),
+    datasets: [{
+      label: "CPU Predicted",
+      data: cpuSeries.map(d => d[1]),
+      borderColor: "#0d6efd",
+      backgroundColor: "rgba(13,110,253,.1)",
+      fill: true,
+      tension: 0.3,
+      pointRadius: 2
+    }]
+  },
+  options: {
+    scales: { y: { min: 0, max: 1, title: { display: true, text: "Utilisation" } } },
+    plugins: { legend: { display: false } },
+    responsive: true
+  }
+});
+</script>
