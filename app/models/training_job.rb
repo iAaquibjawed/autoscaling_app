@@ -1,0 +1,2 @@
+class TrainingJob < ApplicationRecord
+end
