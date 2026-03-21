@@ -33,3 +33,6 @@
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 
+# Python ML virtual environment (large; recreate with pip install -r ml/requirements.txt)
+/ml/venv/
+
