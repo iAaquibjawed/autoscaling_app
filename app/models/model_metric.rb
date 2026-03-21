@@ -1,0 +1,2 @@
+class ModelMetric < ApplicationRecord
+end
