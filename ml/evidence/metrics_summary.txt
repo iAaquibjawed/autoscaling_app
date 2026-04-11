@@ -1,0 +1,28 @@
+========================================================================
+  AutoScale ML — Model Evaluation Report
+  Generated: 2026-04-05 16:23:01
+  Student:   Khadija Batool (U2929901) | UEL MSc AI 2025/26
+========================================================================
+
+  Dataset: Google Cluster Workload Traces 2011 (synthetic mirror)
+  Samples: 22,000 time-steps  (76.4 days @ 5-min resolution)
+  Features: 48 temporal features (lags, rolling stats, EMA)
+  Split:    70% train / 15% val / 15% test (temporal, no data leakage)
+
+────────────────────────────────────────────────────────────────────────
+  Model                         Accuracy  Precision   Recall       F1
+────────────────────────────────────────────────────────────────────────
+  logistic_regression             0.9439     0.9438   0.9439   0.9438 ← BEST
+  random_forest                   0.9436     0.9435   0.9436   0.9435
+  xgboost                         0.9436     0.9435   0.9436   0.9435
+────────────────────────────────────────────────────────────────────────
+
+  Regression (XGBoost, test set):
+    CPU  MAE=0.05200   RMSE=0.10520
+    Mem  MAE=0.05296   RMSE=0.12653
+
+  Best model: LOGISTIC_REGRESSION
+  Target met (≥90% accuracy): YES ✓
+
+  Evidence files saved to: evidence/
+========================================================================

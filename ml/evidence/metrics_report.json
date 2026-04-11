@@ -1,0 +1,136 @@
+{
+  "pipeline_run": "2026-04-05T16:23:01.723135",
+  "student": "Khadija Batool (U2929901)",
+  "dataset": "Google Cluster Workload Traces 2011 (synthetic mirror)",
+  "n_samples": 22000,
+  "n_features": 48,
+  "feature_cols": [
+    "cpu_rate",
+    "memory_usage",
+    "disk_io",
+    "cpu_rate_lag1",
+    "cpu_rate_lag2",
+    "cpu_rate_lag3",
+    "cpu_rate_lag5",
+    "cpu_rate_lag10",
+    "cpu_rate_roll_mean3",
+    "cpu_rate_roll_std3",
+    "cpu_rate_roll_mean6",
+    "cpu_rate_roll_std6",
+    "cpu_rate_roll_mean12",
+    "cpu_rate_roll_std12",
+    "cpu_rate_ema6",
+    "cpu_rate_ema12",
+    "memory_usage_lag1",
+    "memory_usage_lag2",
+    "memory_usage_lag3",
+    "memory_usage_lag5",
+    "memory_usage_lag10",
+    "memory_usage_roll_mean3",
+    "memory_usage_roll_std3",
+    "memory_usage_roll_mean6",
+    "memory_usage_roll_std6",
+    "memory_usage_roll_mean12",
+    "memory_usage_roll_std12",
+    "memory_usage_ema6",
+    "memory_usage_ema12",
+    "disk_io_lag1",
+    "disk_io_lag2",
+    "disk_io_lag3",
+    "disk_io_lag5",
+    "disk_io_lag10",
+    "disk_io_roll_mean3",
+    "disk_io_roll_std3",
+    "disk_io_roll_mean6",
+    "disk_io_roll_std6",
+    "disk_io_roll_mean12",
+    "disk_io_roll_std12",
+    "disk_io_ema6",
+    "disk_io_ema12",
+    "hour_of_day",
+    "day_of_week",
+    "is_high_cpu",
+    "cpu_delta",
+    "memory_delta",
+    "cpu_mem_ratio"
+  ],
+  "classification": {
+    "logistic_regression": {
+      "accuracy": 0.9439,
+      "precision": 0.9438,
+      "recall": 0.9439,
+      "f1": 0.9438,
+      "confusion_matrix": [
+        [
+          2177,
+          29,
+          61
+        ],
+        [
+          43,
+          291,
+          0
+        ],
+        [
+          52,
+          0,
+          646
+        ]
+      ]
+    },
+    "random_forest": {
+      "accuracy": 0.9436,
+      "precision": 0.9435,
+      "recall": 0.9436,
+      "f1": 0.9435,
+      "confusion_matrix": [
+        [
+          2177,
+          29,
+          61
+        ],
+        [
+          43,
+          291,
+          0
+        ],
+        [
+          53,
+          0,
+          645
+        ]
+      ]
+    },
+    "xgboost": {
+      "accuracy": 0.9436,
+      "precision": 0.9435,
+      "recall": 0.9436,
+      "f1": 0.9435,
+      "confusion_matrix": [
+        [
+          2177,
+          29,
+          61
+        ],
+        [
+          44,
+          290,
+          0
+        ],
+        [
+          52,
+          0,
+          646
+        ]
+      ]
+    }
+  },
+  "regression": {
+    "mae_cpu": 0.052,
+    "mae_mem": 0.05296,
+    "rmse_cpu": 0.1052,
+    "rmse_mem": 0.12653
+  },
+  "best_model": "logistic_regression",
+  "target_met": true
+}

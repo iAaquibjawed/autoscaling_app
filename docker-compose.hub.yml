@@ -1,0 +1,44 @@
+# Pull pre-built images from Docker Hub (no local `build:`).
+# Usage:
+#   export DOCKERHUB_USER=isammalik   # or rely on detection in ./bin/push-dockerhub.sh for pushes only
+#   docker compose -f docker-compose.hub.yml pull
+#   docker compose -f docker-compose.hub.yml up
+#
+# Images default to ${DOCKERHUB_USER}/khadija-autoscaling-<service>:latest (see bin/push-dockerhub.sh).
+
+services:
+  ml-api:
+    image: ${DOCKERHUB_USER:?Set DOCKERHUB_USER to your Docker Hub username}/khadija-autoscaling-ml-api:latest
+    ports:
+      - "5001:5001"
+    environment:
+      ML_API_PORT: "5001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:5001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+  web:
+    image: ${DOCKERHUB_USER:?Set DOCKERHUB_USER to your Docker Hub username}/khadija-autoscaling-rails-app:latest
+    ports:
+      - "8080:80"
+    environment:
+      RAILS_MASTER_KEY: ${RAILS_MASTER_KEY:?Set RAILS_MASTER_KEY in your environment or .env file}
+      ML_API_URL: http://ml-api:5001
+      RAILS_LOG_LEVEL: ${RAILS_LOG_LEVEL:-info}
+    volumes:
+      - rails_storage:/rails/storage
+    depends_on:
+      ml-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:80/up"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+volumes:
+  rails_storage:

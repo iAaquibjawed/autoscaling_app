@@ -1,0 +1,32 @@
+{
+  "logistic_regression": {
+    "mae": 0.052,
+    "rmse": 0.1052,
+    "accuracy": 0.9439,
+    "precision": 0.9438,
+    "recall": 0.9439,
+    "f1": 0.9438,
+    "training_samples": 3,
+    "deployed": true
+  },
+  "random_forest": {
+    "mae": 0.052,
+    "rmse": 0.1052,
+    "accuracy": 0.9436,
+    "precision": 0.9435,
+    "recall": 0.9436,
+    "f1": 0.9435,
+    "training_samples": 3,
+    "deployed": false
+  },
+  "xgboost": {
+    "mae": 0.052,
+    "rmse": 0.1052,
+    "accuracy": 0.9436,
+    "precision": 0.9435,
+    "recall": 0.9436,
+    "f1": 0.9435,
+    "training_samples": 3,
+    "deployed": false
+  }
+}

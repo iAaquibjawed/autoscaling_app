@@ -1,0 +1,9 @@
+#!/bin/bash -e
+
+# When Compose (or Kamal) mounts a named volume on ./storage, the SQLite files baked into the
+# image are hidden at runtime. Run migrations before Puma/Thruster so production DBs exist.
+if [ "${@: -2:1}" == "./bin/rails" ] && [ "${@: -1:1}" == "server" ]; then
+  ./bin/rails db:prepare
+fi
+
+exec "${@}"

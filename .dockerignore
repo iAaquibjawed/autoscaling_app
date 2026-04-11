@@ -46,6 +46,13 @@
 # Ignore development files
 /.devcontainer
 
-# Ignore Docker-related files
-/.dockerignore
-/Dockerfile*
+# Python / ML noise (keep ml/models, ml/*.py, etc. in build context)
+/ml/venv/
+**/__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+**/.ruff_cache/
+
+# Do not ignore Dockerfiles — ML and Rails builds need them in context when referenced.

@@ -1,0 +1,54 @@
+
+============================================================
+  LOGISTIC_REGRESSION
+============================================================
+              precision    recall  f1-score   support
+
+    maintain       0.96      0.96      0.96      2267
+    scale_in       0.91      0.87      0.89       334
+   scale_out       0.91      0.93      0.92       698
+
+    accuracy                           0.94      3299
+   macro avg       0.93      0.92      0.92      3299
+weighted avg       0.94      0.94      0.94      3299
+
+  Confusion Matrix ([np.str_('maintain'), np.str_('scale_in'), np.str_('scale_out')]):
+[[2177   29   61]
+ [  43  291    0]
+ [  52    0  646]]
+
+============================================================
+  RANDOM_FOREST
+============================================================
+              precision    recall  f1-score   support
+
+    maintain       0.96      0.96      0.96      2267
+    scale_in       0.91      0.87      0.89       334
+   scale_out       0.91      0.92      0.92       698
+
+    accuracy                           0.94      3299
+   macro avg       0.93      0.92      0.92      3299
+weighted avg       0.94      0.94      0.94      3299
+
+  Confusion Matrix ([np.str_('maintain'), np.str_('scale_in'), np.str_('scale_out')]):
+[[2177   29   61]
+ [  43  291    0]
+ [  53    0  645]]
+
+============================================================
+  XGBOOST
+============================================================
+              precision    recall  f1-score   support
+
+    maintain       0.96      0.96      0.96      2267
+    scale_in       0.91      0.87      0.89       334
+   scale_out       0.91      0.93      0.92       698
+
+    accuracy                           0.94      3299
+   macro avg       0.93      0.92      0.92      3299
+weighted avg       0.94      0.94      0.94      3299
+
+  Confusion Matrix ([np.str_('maintain'), np.str_('scale_in'), np.str_('scale_out')]):
+[[2177   29   61]
+ [  44  290    0]
+ [  52    0  646]]

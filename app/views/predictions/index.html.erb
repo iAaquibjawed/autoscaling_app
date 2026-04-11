@@ -1,0 +1,65 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4><i class="bi bi-graph-up me-2"></i>Predictions</h4>
+  <div class="d-flex gap-2">
+    <%= form_with url: batch_predictions_path, method: :post, data: { turbo: false }, class: "d-inline-flex gap-2 align-items-center" do |f| %>
+      <%= f.number_field :count, value: 10, min: 1, max: 50, class: "form-control form-control-sm", style: "width:80px", title: "Number of predictions" %>
+      <%= f.select :horizon, [[5,5],[10,10],[30,30]], {}, class: "form-select form-select-sm", style: "width:100px" %>
+      <%= f.submit "Generate Batch", class: "btn btn-sm btn-success" %>
+    <% end %>
+  </div>
+</div>
+
+<div class="card stat-card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm table-hover mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>#</th>
+            <th>Model</th>
+            <th>CPU Predicted</th>
+            <th>Memory Predicted</th>
+            <th>Scaling Decision</th>
+            <th>Confidence</th>
+            <th>Horizon (min)</th>
+            <th>MAE</th>
+            <th>RMSE</th>
+            <th>Created At</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @predictions.each do |p| %>
+            <tr>
+              <td><%= p.id %></td>
+              <td><strong><%= p.ml_model %></strong></td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div style="width:<%= [(p.cpu_predicted.to_f * 80).round, 2].max %>px" class="shap-bar"></div>
+                  <%= p.cpu_predicted&.round(4) %>
+                </div>
+              </td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div style="width:<%= [(p.memory_predicted.to_f * 80).round, 2].max %>px; background:#6f42c1" class="shap-bar"></div>
+                  <%= p.memory_predicted&.round(4) %>
+                </div>
+              </td>
+              <td>
+                <% badge_class = {"scale_out"=>"danger","scale_in"=>"success","maintain"=>"primary"}[p.scaling_decision] || "secondary" %>
+                <span class="badge bg-<%= badge_class %>"><%= p.scaling_decision&.humanize %></span>
+              </td>
+              <td><%= (p.confidence.to_f * 100).round(1) %>%</td>
+              <td><%= p.forecast_horizon %></td>
+              <td class="<%= p.mae.to_f < 0.05 ? 'text-success' : 'text-warning' %>"><%= p.mae&.round(5) %></td>
+              <td><%= p.rmse&.round(5) %></td>
+              <td class="text-muted small"><%= p.created_at.strftime("%d %b %H:%M:%S") %></td>
+            </tr>
+          <% end %>
+          <% if @predictions.empty? %>
+            <tr><td colspan="10" class="text-center text-muted py-4">No predictions yet. Use the Dashboard to generate predictions.</td></tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

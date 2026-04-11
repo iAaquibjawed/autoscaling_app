@@ -1,0 +1,43 @@
+# Local build from this directory: `docker compose up --build`
+# Requires `RAILS_MASTER_KEY` in the environment (see `.env.example`).
+
+services:
+  ml-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.ml
+    ports:
+      - "5001:5001"
+    environment:
+      ML_API_PORT: "5001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:5001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+    environment:
+      RAILS_MASTER_KEY: ${RAILS_MASTER_KEY:?Set RAILS_MASTER_KEY in your environment or .env file}
+      ML_API_URL: http://ml-api:5001
+      RAILS_LOG_LEVEL: ${RAILS_LOG_LEVEL:-info}
+    volumes:
+      - rails_storage:/rails/storage
+    depends_on:
+      ml-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:80/up"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 90s
+
+volumes:
+  rails_storage:

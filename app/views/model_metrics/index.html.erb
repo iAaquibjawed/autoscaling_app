@@ -1,0 +1,61 @@
+<h4 class="mb-4"><i class="bi bi-bar-chart-fill me-2"></i>Model Performance Metrics</h4>
+
+<% if @model_metrics.empty? %>
+  <div class="alert alert-info">
+    No model metrics yet. Train models first using the <a href="<%= training_jobs_path %>">Training</a> page.
+  </div>
+<% else %>
+  <div class="row g-3 mb-4">
+    <% @model_metrics.each_with_index do |m, i| %>
+      <div class="col-md-6 col-lg-3">
+        <div class="card stat-card <%= m.deployed? ? 'border-primary border-2' : '' %>">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <h6 class="mb-0"><%= m.ml_model %></h6>
+              <% if m.deployed? %>
+                <span class="badge bg-primary">Deployed</span>
+              <% end %>
+            </div>
+            <div class="row g-1 small">
+              <div class="col-6">MAE: <strong class="text-<%= m.mae.to_f < 0.05 ? 'success' : 'warning' %>"><%= m.mae&.round(5) %></strong></div>
+              <div class="col-6">RMSE: <strong><%= m.rmse&.round(5) %></strong></div>
+              <div class="col-6">Precision: <strong><%= (m.precision_score.to_f * 100).round(1) %>%</strong></div>
+              <div class="col-6">Recall: <strong><%= (m.recall_score.to_f * 100).round(1) %>%</strong></div>
+              <div class="col-12">F1: <strong><%= (m.f1_score.to_f * 100).round(1) %>%</strong></div>
+              <div class="col-12 text-muted">Status: <%= m.status %></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <div class="card stat-card">
+    <div class="card-header bg-white fw-semibold">Model Comparison — MAE &amp; RMSE</div>
+    <div class="card-body">
+      <canvas id="metricsChart" height="100"></canvas>
+    </div>
+  </div>
+
+  <script>
+  const models  = <%= @model_metrics.map(&:ml_model).to_json.html_safe %>;
+  const maes    = <%= @model_metrics.map { |m| m.mae.to_f.round(5) }.to_json.html_safe %>;
+  const rmses   = <%= @model_metrics.map { |m| m.rmse.to_f.round(5) }.to_json.html_safe %>;
+
+  new Chart(document.getElementById("metricsChart"), {
+    type: "bar",
+    data: {
+      labels: models,
+      datasets: [
+        { label: "MAE",  data: maes,  backgroundColor: "rgba(13,110,253,.7)"  },
+        { label: "RMSE", data: rmses, backgroundColor: "rgba(220,53,69,.7)" }
+      ]
+    },
+    options: {
+      scales: { y: { beginAtZero: true, title: { display: true, text: "Error" } } },
+      plugins: { legend: { position: "top" } },
+      responsive: true
+    }
+  });
+  </script>
+<% end %>

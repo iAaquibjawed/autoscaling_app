@@ -1,0 +1,120 @@
+2026-04-05 16:22:51,855  INFO  ========================================================================
+2026-04-05 16:22:51,855  INFO    AutoScale ML — Predictive Auto-Scaling Training Pipeline
+2026-04-05 16:22:51,855  INFO    Dissertation: Khadija Batool (U2929901) | UEL MSc AI 2025/26
+2026-04-05 16:22:51,855  INFO    Started: 2026-04-05 16:22:51
+2026-04-05 16:22:51,855  INFO  ========================================================================
+2026-04-05 16:22:51,855  INFO  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-04-05 16:22:51,855  INFO    STAGE 1 — Data Ingestion
+2026-04-05 16:22:51,855  INFO  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-04-05 16:22:51,855  INFO    Source  : Google Cluster Workload Traces 2011 (synthetic mirror)
+2026-04-05 16:22:51,855  INFO    Bucket  : gs://clusterdata-2011-2/task_usage/
+2026-04-05 16:22:51,855  INFO    Samples : 22,000 time-steps  (76.4 days @ 5-min resolution)
+2026-04-05 16:22:51,855  INFO    Columns : cpu_rate, canonical_memory_usage, disk_io_time,
+2026-04-05 16:22:51,855  INFO              task_count, aggregation_type (schema: ClusterData2011_2.md)
+2026-04-05 16:22:52,038  INFO    Regime distribution — normal: 15,877 (72.2%)  high-load: 3,688 (16.8%)  low-load: 2,435 (11.1%)
+2026-04-05 16:22:52,039  INFO    CPU    — mean=0.4066  std=0.2343  (GCT-2011 published: mean=0.251, std=0.184)
+2026-04-05 16:22:52,039  INFO    Memory — mean=0.2389  std=0.2697  (GCT-2011 published: mean=0.098, std=0.091)
+2026-04-05 16:22:52,039  INFO  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-04-05 16:22:52,039  INFO    STAGE 2 — Feature Engineering
+2026-04-05 16:22:52,039  INFO  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-04-05 16:22:52,092  INFO    Features generated: 51 columns, 21,988 rows
+2026-04-05 16:22:52,093  INFO    Lag steps  : [1, 2, 3, 5, 10]
+2026-04-05 16:22:52,093  INFO    Rolling win: [3, 6, 12]  |  EMA spans: 6, 12
+2026-04-05 16:22:52,093  INFO    Class distribution: {'maintain': 15877, 'scale_out': 3602, 'scale_in': 2509}
+2026-04-05 16:22:52,093  INFO  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-04-05 16:22:52,093  INFO    STAGE 3 — Normalisation & Temporal Split
+2026-04-05 16:22:52,093  INFO  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-04-05 16:22:52,133  INFO    Train : 15,391 samples  (48 features)
+2026-04-05 16:22:52,133  INFO    Val   : 3,298 samples
+2026-04-05 16:22:52,133  INFO    Test  : 3,299 samples
+2026-04-05 16:22:52,133  INFO    Split : 70/15/15 (temporal order preserved — no data leakage)
+2026-04-05 16:22:52,288  INFO  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-04-05 16:22:52,289  INFO    STAGE 4 — Model Training
+2026-04-05 16:22:52,289  INFO  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-04-05 16:22:52,289  INFO    [1/3]  Logistic Regression (L2 regularisation, baseline)...
+2026-04-05 16:22:52,466  INFO           Training time: 0.2s  |  Val accuracy: 0.9391
+2026-04-05 16:22:52,466  INFO    [2/3]  Random Forest (n_estimators=300, max_depth=15)...
+2026-04-05 16:22:55,984  INFO           Training time: 3.5s  |  Val accuracy: 0.9394
+2026-04-05 16:22:55,984  INFO    [3/3]  XGBoost (n_estimators=500, early stopping on val mlogloss)...
+2026-04-05 16:22:58,056  INFO           Training time: 2.1s  |  Val accuracy: 0.9388
+2026-04-05 16:22:58,057  INFO           Best iteration: 91
+2026-04-05 16:22:58,057  INFO    Regression sub-models: XGBoostRegressor for CPU + memory...
+2026-04-05 16:22:58,968  INFO           CPU  — Val MAE=0.05200  RMSE=0.10520
+2026-04-05 16:22:58,968  INFO           Mem  — Val MAE=0.05296  RMSE=0.12653
+2026-04-05 16:22:58,968  INFO           Regression training: 0.9s
+2026-04-05 16:22:58,968  INFO  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-04-05 16:22:58,968  INFO    STAGE 5 — Evaluation on Held-out Test Set
+2026-04-05 16:22:58,968  INFO  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-04-05 16:22:58,999  INFO  
+  ── LOGISTIC_REGRESSION ──
+2026-04-05 16:22:58,999  INFO       Accuracy  : 0.9439
+2026-04-05 16:22:58,999  INFO       Precision : 0.9438  Recall: 0.9439  F1: 0.9438
+2026-04-05 16:22:58,999  INFO       precision    recall  f1-score   support
+2026-04-05 16:22:58,999  INFO       
+2026-04-05 16:22:58,999  INFO           maintain       0.96      0.96      0.96      2267
+2026-04-05 16:22:58,999  INFO           scale_in       0.91      0.87      0.89       334
+2026-04-05 16:22:58,999  INFO          scale_out       0.91      0.93      0.92       698
+2026-04-05 16:22:58,999  INFO       
+2026-04-05 16:22:58,999  INFO           accuracy                           0.94      3299
+2026-04-05 16:22:58,999  INFO          macro avg       0.93      0.92      0.92      3299
+2026-04-05 16:22:58,999  INFO       weighted avg       0.94      0.94      0.94      3299
+2026-04-05 16:22:59,076  INFO  
+  ── RANDOM_FOREST ──
+2026-04-05 16:22:59,076  INFO       Accuracy  : 0.9436
+2026-04-05 16:22:59,076  INFO       Precision : 0.9435  Recall: 0.9436  F1: 0.9435
+2026-04-05 16:22:59,076  INFO       precision    recall  f1-score   support
+2026-04-05 16:22:59,076  INFO       
+2026-04-05 16:22:59,076  INFO           maintain       0.96      0.96      0.96      2267
+2026-04-05 16:22:59,076  INFO           scale_in       0.91      0.87      0.89       334
+2026-04-05 16:22:59,076  INFO          scale_out       0.91      0.92      0.92       698
+2026-04-05 16:22:59,076  INFO       
+2026-04-05 16:22:59,076  INFO           accuracy                           0.94      3299
+2026-04-05 16:22:59,076  INFO          macro avg       0.93      0.92      0.92      3299
+2026-04-05 16:22:59,076  INFO       weighted avg       0.94      0.94      0.94      3299
+2026-04-05 16:22:59,103  INFO  
+  ── XGBOOST ──
+2026-04-05 16:22:59,103  INFO       Accuracy  : 0.9436
+2026-04-05 16:22:59,103  INFO       Precision : 0.9435  Recall: 0.9436  F1: 0.9435
+2026-04-05 16:22:59,103  INFO       precision    recall  f1-score   support
+2026-04-05 16:22:59,103  INFO       
+2026-04-05 16:22:59,103  INFO           maintain       0.96      0.96      0.96      2267
+2026-04-05 16:22:59,103  INFO           scale_in       0.91      0.87      0.89       334
+2026-04-05 16:22:59,103  INFO          scale_out       0.91      0.93      0.92       698
+2026-04-05 16:22:59,103  INFO       
+2026-04-05 16:22:59,103  INFO           accuracy                           0.94      3299
+2026-04-05 16:22:59,103  INFO          macro avg       0.93      0.92      0.92      3299
+2026-04-05 16:22:59,103  INFO       weighted avg       0.94      0.94      0.94      3299
+2026-04-05 16:22:59,103  INFO  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-04-05 16:22:59,103  INFO    STAGE 6 — Evidence Generation
+2026-04-05 16:22:59,103  INFO  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-04-05 16:22:59,103  INFO    [Evidence] Confusion matrices...
+2026-04-05 16:22:59,282  INFO    Saved: confusion_matrix_logistic_regression.png
+2026-04-05 16:22:59,406  INFO    Saved: confusion_matrix_random_forest.png
+2026-04-05 16:22:59,506  INFO    Saved: confusion_matrix_xgboost.png
+2026-04-05 16:22:59,506  INFO    [Evidence] Model comparison chart...
+2026-04-05 16:22:59,740  INFO    Saved: model_comparison.png
+2026-04-05 16:22:59,741  INFO    [Evidence] ROC curves (one-vs-rest)...
+2026-04-05 16:23:00,050  INFO    Saved: roc_curves.png
+2026-04-05 16:23:00,050  INFO    [Evidence] Feature importance (XGBoost gain)...
+2026-04-05 16:23:00,181  INFO    Saved: feature_importance_xgboost.png
+2026-04-05 16:23:00,182  INFO    [Evidence] SHAP summary plot (TreeExplainer)...
+2026-04-05 16:23:00,484  INFO    Saved: shap_summary.png
+2026-04-05 16:23:00,786  INFO    Saved: shap_beeswarm_scale_out.png
+2026-04-05 16:23:00,787  INFO    [Evidence] Regression: actual vs predicted plots...
+2026-04-05 16:23:00,961  INFO    Saved: regression_predictions.png
+2026-04-05 16:23:00,961  INFO    [Evidence] Data distribution plots...
+2026-04-05 16:23:01,626  INFO    Saved: data_distribution.png
+2026-04-05 16:23:01,627  INFO  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-04-05 16:23:01,627  INFO    STAGE 7 — Model Serialisation
+2026-04-05 16:23:01,627  INFO  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-04-05 16:23:01,627  INFO    Best classifier : LOGISTIC_REGRESSION  (accuracy=0.9439)
+2026-04-05 16:23:01,723  INFO    Metrics  : /Users/sammalik/Desktop/Disertation/Khadija/autoscaling_app/ml/models/metrics.json
+2026-04-05 16:23:01,723  INFO    Report   : /Users/sammalik/Desktop/Disertation/Khadija/autoscaling_app/ml/evidence/metrics_summary.txt
+2026-04-05 16:23:01,723  INFO    Full JSON: /Users/sammalik/Desktop/Disertation/Khadija/autoscaling_app/ml/evidence/metrics_report.json
+2026-04-05 16:23:01,723  INFO  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2026-04-05 16:23:01,723  INFO    PIPELINE COMPLETE
+2026-04-05 16:23:01,723  INFO    Total time : 9.9s
+2026-04-05 16:23:01,723  INFO    Best model : LOGISTIC_REGRESSION   Accuracy: 0.9439
+2026-04-05 16:23:01,723  INFO    Target ≥90%: PASSED ✓
+2026-04-05 16:23:01,723  INFO    Evidence   : /Users/sammalik/Desktop/Disertation/Khadija/autoscaling_app/ml/evidence/
+2026-04-05 16:23:01,723  INFO  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
